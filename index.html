@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTask – Climate Action Task Manager</title>
+  <style>
+    :root {
+      --bg: #08111a;
+      --card: #0b1825;
+      --border: #1e293b;
+      --text: #dbeafe;
+      --accent: #60a5fa;
+      --accent2: #6ee7b7;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --accent: #2563eb;
+      --accent2: #0891b2;
+    }
+
+    [data-theme="dark"] {
+      --bg: #08111a;
+      --card: #0b1825;
+      --border: #1e293b;
+      --text: #dbeafe;
+      --accent: #60a5fa;
+      --accent2: #6ee7b7;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 650px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo { font-size: 70px; margin-bottom: 10px; }
+
+    h1 {
+      font-size: 54px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline { font-size: 18px; color: #a7f3d0; margin-bottom: 15px; }
+
+    .sdg-badge {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.15);
+      border: 2px solid #34d399;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-bottom: 35px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .description {
+      color: #cbd5e1;
+      margin-bottom: 40px;
+      line-height: 1.7;
+      font-size: 16px;
+      padding: 0 10px;
+    }
+
+    .buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+
+    button {
+      padding: 16px 40px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      color: #0f172a;
+    }
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(74, 222, 128, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #3b82f6;
+      color: #93c5fd;
+    }
+    .btn-secondary:hover {
+      background: rgba(59, 130, 246, 0.15);
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">🌍</div>
+    <h1>Astra Task Manager</h1>
+    <p class="tagline">Track Your Actions. Make a Difference.</p>
+
+    <div class="sdg-badge">🎯 UN SDG 13: Climate Action</div>
+
+    <p class="description">
+      Organize tasks, monitor your efforts, 
+      and take action for a sustainable future. Your small steps can 
+      create big change.
+    </p>
+
+    <div class="buttons">
+      <button class="btn-primary" onclick="location.href='login.html'">Login</button>
+      <button class="btn-secondary" onclick="location.href='signup.html'">Get Started</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (window.PD && PD.getSession()) location.href = "dashboard.html";
+  </script>
+</body>
+</html>

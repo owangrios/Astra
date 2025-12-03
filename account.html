@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account – EcoTask</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: linear-gradient(150deg,#041218,#082128,#0a2f39);
+  --card: rgba(255,255,255,0.07);
+  --card2: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.08);
+  --text: #e7faff;
+  --text-soft: #9fb4c6;
+  --accent: #4ade80;
+  --accent2: #3b82f6;
+  --danger1: #ef4444;
+  --danger2: #dc2626;
+  --highlight: rgba(74,222,128,0.15);
+  --nav-bg: rgba(255,255,255,0.07);
+}
+
+[data-theme="light"] {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --card2: #eef4ff;
+  --border: #d0d8e3;
+  --text: #0f172a;
+  --text-soft: #4a5566;
+  --accent: #2563eb;
+  --accent2: #0891b2;
+  --danger1: #ef4444;
+  --danger2: #dc2626;
+  --highlight: rgba(37,99,235,0.15);
+  --nav-bg: #ffffff;
+}
+
+body {
+  margin:0;
+  font-family:"Inter",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding-bottom:100px;
+}
+
+.header{
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.04);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.header h2{
+  font-size:22px;
+  font-weight:700;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  background-clip:text;
+  color:transparent;
+}
+.back-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  padding:8px 12px;
+  border-radius:10px;
+  color:var(--accent2);
+  font-weight:600;
+  cursor:pointer;
+}
+.back-btn:hover{background:var(--highlight);}
+
+.profile-card{
+  padding:24px;
+  background:var(--card);
+  border-radius:20px;
+  border:1px solid var(--border);
+  backdrop-filter:blur(14px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+.profile-avatar{
+  width:84px;
+  height:84px;
+  border-radius:50%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#041218;
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:-1px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.35);
+  transition: all 0.3s ease;
+}
+.profile-avatar:hover{
+  transform: scale(1.1);
+}
+.profile-email{font-size:16px;opacity:0.9;}
+.profile-member{font-size:13px;color:var(--text-soft);}
+
+.info-group{
+  margin-top:18px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.card{
+  background:var(--card);
+  padding:18px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 25px rgba(0,0,0,0.25);
+}
+label{font-size:14px;font-weight:700;color:var(--accent);}
+input, select{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--card2);
+  color:var(--text);
+  font-size:15px;
+  margin-top:6px;
+}
+input::placeholder{color:var(--text-soft);}
+
+.btn-accent{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border:none;
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  color:#041218;
+  font-weight:700;
+  margin-top:10px;
+  cursor:pointer;
+  transition:all 0.2s ease;
+}
+.btn-accent:hover{opacity:0.9;}
+.btn-danger{
+  background:linear-gradient(90deg,var(--danger1),var(--danger2));
+  border:none;
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  height:80px;
+  background:var(--nav-bg);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  border-radius:18px 18px 0 0;
+  z-index:50;
+}
+.bottom-nav button{
+  background:transparent;
+  border:none;
+  color:var(--text);
+  font-weight:700;
+  padding:8px 14px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.bottom-nav .active{
+  background:var(--highlight);
+  color:var(--accent);
+}
+
+/* Day streak card */
+.profile-streak {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:4px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" onclick="history.back()">← Back</button>
+  <h2>Account</h2>
+  <div style="width:48px"></div>
+</div>
+
+<div style="padding:20px;display:flex;flex-direction:column;gap:20px;">
+
+  <div class="profile-card">
+    <div class="profile-avatar" id="profileAvatar">?</div>
+    <div class="profile-email" id="userEmail">Loading...</div>
+    <div class="profile-member" id="memberSince">Member since —</div>
+    
+    <div class="profile-streak card" id="dayStreakCard">
+      <label>🔥 Day Streak</label>
+      <div id="dayStreak" style="font-size:28px; font-weight:700; margin-top:6px;">0</div>
+    </div>
+  </div>
+
+  <div class="info-group">
+    <div class="card">
+      <label>Display Name</label>
+      <input id="nameInput" placeholder="Your name">
+    </div>
+
+    <div class="card">
+      <label>Change Password</label>
+      <input id="passwordInput" type="password" placeholder="Leave blank to keep current">
+    </div>
+
+    <div class="card">
+      <label>Theme Preference</label>
+      <select id="themeSelect">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <label>Email Notifications</label>
+      <select id="notifSelect">
+        <option value="all">All</option>
+        <option value="important">Important Only</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+
+    <button id="saveBtn" class="btn-accent">Save Changes</button>
+    <button id="logoutBtn" class="btn-danger">Logout</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button onclick="navigate('dashboard')">Dashboard</button>
+  <button onclick="navigate('notifications')">Notifications</button>
+  <button onclick="navigate('chat')">Chat</button>
+  <button class="active" onclick="navigate('account')">Account</button>
+  <button onclick="navigate('settings')">Settings</button>
+</div>
+
+<script type="module">
+import { PD } from './app.js'
+import { supabase } from './supabase-config.js'
+
+window.PD = PD
+await PD.initCommon()
+
+const saveBtn = document.getElementById('saveBtn')
+const logoutBtn = document.getElementById('logoutBtn')
+const nameInput = document.getElementById('nameInput')
+const passwordInput = document.getElementById('passwordInput')
+const themeSelect = document.getElementById('themeSelect')
+const notifSelect = document.getElementById('notifSelect')
+const profileAvatar = document.getElementById('profileAvatar')
+const userEmail = document.getElementById('userEmail')
+const memberSince = document.getElementById('memberSince')
+const dayStreakEl = document.getElementById('dayStreak')
+
+async function loadUserData() {
+  try {
+    const user = await PD.getCurrentUser()
+    if (!user) return window.location.href = 'login.html'
+
+    const email = user.email
+    const name = user.user_metadata?.fullName || ""
+    const created = new Date(user.created_at).toLocaleDateString()
+
+    userEmail.textContent = email
+    memberSince.textContent = "Member since " + created
+    nameInput.value = name
+    profileAvatar.textContent = name ? name.split(' ').map(n=>n[0]).join('').toUpperCase() : email[0].toUpperCase()
+    themeSelect.value = user.user_metadata?.theme || "dark"
+    notifSelect.value = user.user_metadata?.notifications || "all"
+    document.documentElement.setAttribute("data-theme", themeSelect.value)
+  } catch(err){
+    console.error(err)
+    PD.showToast("Failed to load user data")
+  }
+}
+await loadUserData()
+
+saveBtn.onclick = async () => {
+  const newName = nameInput.value.trim()
+  const newPassword = passwordInput.value
+  const theme = themeSelect.value
+  const notif = notifSelect.value
+
+  if(!newName) return PD.showToast("Name is required")
+  saveBtn.disabled = true
+  saveBtn.textContent = "Saving..."
+
+  try{
+    await supabase.auth.updateUser({ data: { fullName: newName, theme: theme, notifications: notif } })
+    if(newPassword && newPassword.length >=6) await supabase.auth.updateUser({ password: newPassword })
+
+    PD.showToast("Account updated!")
+    passwordInput.value = ""
+    profileAvatar.textContent = newName.split(' ').map(n=>n[0]).join('').toUpperCase()
+    document.documentElement.setAttribute("data-theme", theme)
+  } catch(err){
+    PD.showToast("Update failed: "+err.message)
+  }
+
+  saveBtn.disabled = false
+  saveBtn.textContent = "Save Changes"
+}
+
+logoutBtn.onclick = async () => {
+  if(confirm("Are you sure you want to logout?")){
+    await PD.logoutUser()
+  }
+}
+
+window.navigate = page => window.location.href = page + ".html"
+
+// --- Load Day Streak ---
+async function loadDayStreak(){
+  const user = await PD.getCurrentUser()
+  if(!user) return
+  const { data: tasks } = await supabase.from('tasks').select('created_at').eq('user_id', user.id).order('created_at',{ascending:false}).limit(30)
+  if(!tasks || tasks.length===0){ dayStreakEl.textContent=0; return }
+  
+  let streak=0
+  const today = new Date(); today.setHours(0,0,0,0)
+  for(let t of tasks){
+    const taskDate = new Date(t.created_at)
+    taskDate.setHours(0,0,0,0)
+    const diff = Math.floor((today - taskDate)/(1000*60*60*24))
+    if(diff===streak) streak++
+    else break
+  }
+  dayStreakEl.textContent = streak
+}
+await loadDayStreak()
+</script>
+
+</body>
+</html>

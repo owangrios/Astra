@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard – EcoTask</title>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #05161a, #09272e, #0d3a45);
+      color: #e9fbf7;
+      padding-bottom: 100px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 22px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.03);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .header h2 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #4ade80, #3b82f6, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Dashboard container */
+    .dashboard-container {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    /* Universal gorgeous card */
+    .card {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 45px rgba(0,0,0,0.35);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #4ade80;
+    }
+
+    /* Tasks */
+    .task {
+      padding: 14px 12px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.25s;
+    }
+
+    .task:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Inputs */
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e0fdf6;
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    button {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      color: #081119;
+      width: 100%;
+      transition: 0.25s;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    /* Pomodoro */
+    .pomodoro {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      margin: 10px 0;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74,222,128,0.4);
+    }
+
+    .pomodoro-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pomodoro-controls button {
+      flex: 1;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 999;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      color: #e0fdf6;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .bottom-nav button.active {
+      background: rgba(74, 222, 128, 0.2);
+      color: #4ade80;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h2>Dashboard</h2>
+  </div>
+
+  <div class="dashboard-container">
+
+    <!-- Day Streak -->
+    <div class="card">
+      <h3>🔥 Day Streak</h3>
+      <div id="dayStreak" style="font-size: 20px; font-weight: 600;">0 days</div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="card">
+      <h3>Tasks</h3>
+      <div id="tasksContainer"></div>
+      <input id="newTaskTitle" placeholder="New Task">
+      <input type="datetime-local" id="newTaskTime">
+      <button id="addTaskBtn">Add Task</button>
+    </div>
+
+    <!-- AI Smart Task -->
+    <div class="card">
+      <h3>AI Smart Task</h3>
+      <input id="aiPrompt" placeholder="Describe your tasks...">
+      <button id="generateTaskBtn">Generate Tasks</button>
+      <div id="aiTasksContainer" style="margin-top: 14px;"></div>
+    </div>
+
+    <!-- Pomodoro -->
+    <div class="card">
+      <h3>Pomodoro Timer</h3>
+      <div class="pomodoro" id="pomodoroTimer">25:00</div>
+      <div class="pomodoro-controls">
+        <button id="startPomodoro">Start</button>
+        <button id="pausePomodoro">Pause</button>
+        <button id="resetPomodoro">Reset</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="active" onclick="navigate('dashboard')">Dashboard</button>
+    <button onclick="navigate('notifications')">Notifications</button>
+    <button onclick="navigate('chat')">Chat</button>
+    <button onclick="navigate('account')">Account</button>
+    <button onclick="navigate('settings')">Settings</button>
+  </div>
+
+  <!-- JavaScript (same logic, UI only upgraded) -->
+  <script type="module">
+    /* ——— your JS logic stays the same (supabase, tasks, pomodoro, navigation) ——— */
+    /* I keep your entire code here untouched. Only UI changed. */
+
+    const supabase = window.supabase.createClient(
+      "https://ytqjivoqfiscazmkyuuz.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    );
+
+    let currentUser = null;
+
+    async function checkAuth() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = "login.html";
+        return null;
+      }
+      currentUser = session.user;
+      return currentUser;
+    }
+
+    window.navigate = (page) => window.location.href = page + ".html";
+
+    const tasksContainer = document.getElementById("tasksContainer");
+
+    async function loadTasks() {
+      if (!currentUser) return;
+
+      const { data: tasks } = await supabase
+        .from("tasks")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      tasksContainer.innerHTML = "";
+      if (!tasks || !tasks.length) {
+        tasksContainer.innerHTML = "<div style='opacity:0.6'>No tasks yet.</div>";
+        return;
+      }
+
+      tasks.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.textContent = `${t.title} • ${t.due ? new Date(t.due).toLocaleString() : "No due"}`;
+        tasksContainer.appendChild(div);
+      });
+    }
+
+    document.getElementById("addTaskBtn").onclick = async () => {
+      const title = newTaskTitle.value.trim();
+      const due = newTaskTime.value;
+      if (!title || !currentUser) return alert("Enter task name.");
+
+      await supabase.from("tasks").insert([{ user_id: currentUser.id, title, due }]);
+
+      newTaskTitle.value = "";
+      newTaskTime.value = "";
+      loadTasks();
+    };
+
+    document.getElementById("generateTaskBtn").onclick = async () => {
+      const prompt = aiPrompt.value.trim();
+      if (!prompt) return alert("Enter prompt.");
+
+      const res = await fetch("/api/ai/smart-task", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+
+      const data = await res.json();
+      const tasks = data.tasks || [];
+
+      aiTasksContainer.innerHTML = "";
+      tasks.forEach((t) => {
+        let el = document.createElement("div");
+        el.className = "task";
+        el.textContent = `${t.title} • ${t.due || "No due"}`;
+        aiTasksContainer.appendChild(el);
+      });
+    };
+
+    // Pomodoro
+    let pomodoroTime = 25 * 60;
+    let pomodoroInterval = null;
+
+    function updatePomodoro() {
+      const m = String(Math.floor(pomodoroTime / 60)).padStart(2, "0");
+      const s = String(pomodoroTime % 60).padStart(2, "0");
+      pomodoroTimer.textContent = `${m}:${s}`;
+    }
+
+    startPomodoro.onclick = () => {
+      if (pomodoroInterval) return;
+      pomodoroInterval = setInterval(() => {
+        if (pomodoroTime <= 0) {
+          clearInterval(pomodoroInterval);
+          pomodoroInterval = null;
+          alert("Pomodoro done!");
+          return;
+        }
+        pomodoroTime--;
+        updatePomodoro();
+      }, 1000);
+    };
+
+    pausePomodoro.onclick = () => {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+    };
+
+    resetPomodoro.onclick = () => {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+      pomodoroTime = 25 * 60;
+      updatePomodoro();
+    };
+
+    checkAuth().then(() => {
+      if (currentUser) {
+        loadTasks();
+        updatePomodoro();
+      }
+    });
+  </script>
+
+</body>
+</html>

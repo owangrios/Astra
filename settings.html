@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Settings – EcoTask</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* -----------------------------------
+   THEME VARIABLES
+------------------------------------*/
+:root {
+  --bg: linear-gradient(150deg,#041218,#082128,#0a2f39);
+  --card: rgba(255,255,255,0.06);
+  --card2: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+  --text: #e7faff;
+  --text-soft: #9fb4c6;
+  --accent: #4ade80;
+  --accent2: #3b82f6;
+  --highlight: rgba(74,222,128,0.15);
+  --nav-bg: rgba(255,255,255,0.07);
+}
+
+[data-theme="light"] {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --card2: #eef4ff;
+  --border: #d0d8e3;
+  --text: #0f172a;
+  --text-soft: #556274;
+  --accent: #2563eb;
+  --accent2: #0891b2;
+  --highlight: rgba(37,99,235,0.15);
+  --nav-bg: #ffffff;
+}
+
+/* -----------------------------------
+   BASE STYLE
+------------------------------------*/
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 100px;
+  transition: background 0.3s ease;
+}
+
+h2,h3 { margin:0 }
+
+/* -----------------------------------
+   HEADER
+------------------------------------*/
+.header {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(90deg,var(--accent),var(--accent2));
+  background-clip: text;
+  color: transparent;
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  color: var(--accent2);
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.back-btn:hover {
+  background: var(--highlight);
+}
+
+/* -----------------------------------
+   CONTENT
+------------------------------------*/
+.content {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* Section title */
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: 0.25s;
+}
+.card:hover {
+  transform: translateY(-2px);
+}
+
+/* Inputs */
+input, select {
+  width: 100%;
+  padding: 12px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+/* Toggles */
+.toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Save Button */
+.btn-save {
+  background: linear-gradient(90deg,var(--accent),var(--accent2));
+  border: none;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #041218;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn-save:hover { opacity: 0.9 }
+
+/* -----------------------------------
+   THEME PREVIEW BOXES
+------------------------------------*/
+.theme-preview-group {
+  display: flex;
+  gap: 12px;
+}
+
+.theme-box {
+  flex:1;
+  height: 75px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.theme-box:hover { transform: scale(1.05); }
+
+.theme-dark { background: #0a1620; border-color: #1d3347 }
+.theme-light { background: #f0f4f8; border-color: #d4ddea }
+.theme-auto  { background: linear-gradient(90deg,#0a1620,#f0f4f8); }
+
+/* highlight when selected */
+.theme-box.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(74,222,128,0.35);
+}
+
+/* -----------------------------------
+   NAVBAR
+------------------------------------*/
+.bottom-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 80px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-radius: 18px 18px 0 0;
+}
+
+.bottom-nav button {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.bottom-nav button.active {
+  background: var(--highlight);
+  color: var(--accent);
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <button class="back-btn" onclick="navigate('dashboard')">← Back</button>
+  <h2>Settings</h2>
+  <div style="width:48px"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <!-- APPEARANCE -->
+  <div class="section-title">Appearance</div>
+  <div class="card">
+    <label style="font-weight:600">Theme Mode</label>
+    <div class="theme-preview-group">
+      <div class="theme-box theme-auto"    data-mode="auto"></div>
+      <div class="theme-box theme-light"   data-mode="light"></div>
+      <div class="theme-box theme-dark"    data-mode="dark"></div>
+    </div>
+
+    <select id="themeSelect" style="margin-top:10px">
+      <option value="auto">Auto (Follow device)</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="section-title">Reminders & Notifications</div>
+  <div class="card">
+    <div>
+      <label>Daily Reminder Time</label>
+      <input type="time" id="reminderInput">
+    </div>
+
+    <div class="toggle-container">
+      <input type="checkbox" id="notifToggle" checked>
+      <label for="notifToggle">Enable push notifications</label>
+    </div>
+  </div>
+
+  <!-- AI ASSISTANT -->
+  <div class="section-title">AI Assistant</div>
+  <div class="card">
+    <div>
+      <label>Chat Temperature (0–1)</label>
+      <input type="number" id="aiTemp" min="0" max="1" step="0.1">
+    </div>
+
+    <div class="toggle-container">
+      <input type="checkbox" id="aiEnabled" checked>
+      <label for="aiEnabled">Enable AI assistant</label>
+    </div>
+  </div>
+
+  <button class="btn-save" id="saveSettings">Save Settings</button>
+
+</div>
+
+<!-- NAVBAR -->
+<div class="bottom-nav">
+  <button onclick="navigate('dashboard')">Dashboard</button>
+  <button onclick="navigate('notifications')">Notifications</button>
+  <button onclick="navigate('chat')">Chat</button>
+  <button onclick="navigate('account')">Account</button>
+  <button class="active" onclick="navigate('settings')">Settings</button>
+</div>
+
+<script type="module">
+/* -------------------------
+   IMPORTS
+-------------------------*/
+import { PD } from './app.js'
+import { supabase } from './supabase-config.js'
+window.PD = PD
+PD.initCommon()
+
+/* -------------------------
+   LOAD SETTINGS
+-------------------------*/
+async function loadSettings() {
+  const user = await PD.getCurrentUser()
+  if (!user) return (window.location.href = 'login.html')
+
+  const settings = user.user_metadata?.settings || {}
+
+  themeSelect.value = settings.theme || "auto"
+  reminderInput.value = settings.reminder || ""
+  aiTemp.value = settings.aiTemp ?? 0.2
+  notifToggle.checked = settings.enableNotifications ?? true
+  aiEnabled.checked = settings.enableAI ?? true
+
+  applyTheme(themeSelect.value)
+  highlightThemeBox(themeSelect.value)
+}
+loadSettings()
+
+/* -------------------------
+   SAVE SETTINGS
+-------------------------*/
+saveSettings.onclick = async () => {
+  const theme = themeSelect.value
+  const reminder = reminderInput.value
+  const aiTempVal = parseFloat(aiTemp.value) || 0.2
+  const enableNotifications = notifToggle.checked
+  const enableAI = aiEnabled.checked
+
+  saveSettings.disabled = true
+  saveSettings.textContent = "Saving..."
+
+  try {
+    const user = await PD.getCurrentUser()
+    const meta = user.user_metadata || {}
+
+    const { error } = await supabase.auth.updateUser({
+      data: {
+        ...meta,
+        settings: {
+          theme, reminder, aiTemp: aiTempVal,
+          enableNotifications, enableAI
+        }
+      }
+    })
+    if (error) throw error
+
+    applyTheme(theme)
+    PD.showToast("Settings updated!")
+  } catch (err) {
+    PD.showToast("Save failed: " + err.message)
+  }
+
+  saveSettings.disabled = false
+  saveSettings.textContent = "Save Settings"
+}
+
+/* -------------------------
+   THEME HANDLING
+-------------------------*/
+function applyTheme(theme) {
+  if (theme === "auto") {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+    document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light")
+  } else {
+    document.documentElement.setAttribute("data-theme", theme)
+  }
+}
+
+function highlightThemeBox(mode) {
+  document.querySelectorAll('.theme-box')
+    .forEach(b => b.classList.remove('active'))
+  document.querySelector(`.theme-box[data-mode="${mode}"]`)
+    ?.classList.add('active')
+}
+
+document.querySelectorAll('.theme-box').forEach(box => {
+  box.onclick = () => {
+    themeSelect.value = box.dataset.mode
+    highlightThemeBox(box.dataset.mode)
+    applyTheme(box.dataset.mode)
+  }
+})
+
+/* -------------------------
+   NAVIGATION
+-------------------------*/
+window.navigate = page => window.location.href = page + ".html"
+</script>
+
+</body>
+</html>

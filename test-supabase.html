@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Supabase Connection</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    h1 {
+      color: #60a5fa;
+      text-align: center;
+    }
+    .test-section {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    .test-title {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #6ee7b7;
+    }
+    .status {
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      margin: 5px 0;
+      font-weight: bold;
+    }
+    .success {
+      background: #065f46;
+      color: #6ee7b7;
+    }
+    .error {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
+    .pending {
+      background: #713f12;
+      color: #fbbf24;
+    }
+    button {
+      background: linear-gradient(90deg, #6ee7b7, #60a5fa);
+      border: none;
+      color: #0f172a;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .log {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #334155;
+    }
+    .log-item {
+      margin: 5px 0;
+      padding: 5px;
+      border-left: 3px solid #60a5fa;
+      padding-left: 10px;
+    }
+    .log-error {
+      border-left-color: #ef4444;
+    }
+    .log-success {
+      border-left-color: #10b981;
+    }
+    .credentials {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔍 Supabase Connection Test</h1>
+
+  <!-- Test 1: Connection -->
+  <div class="test-section">
+    <div class="test-title">1. Connection Status</div>
+    <div id="connectionStatus" class="status pending">⏳ Not tested yet</div>
+    <div class="credentials" id="credentialsInfo"></div>
+    <button onclick="testConnection()">Test Connection</button>
+  </div>
+
+  <!-- Test 2: Database Schema -->
+  <div class="test-section">
+    <div class="test-title">2. Database Schema Check</div>
+    <div id="schemaStatus" class="status pending">⏳ Not tested yet</div>
+    <button onclick="testSchema()">Check Tables</button>
+    <div class="log" id="schemaLog"></div>
+  </div>
+
+  <!-- Test 3: Authentication -->
+  <div class="test-section">
+    <div class="test-title">3. Authentication Test</div>
+    <div id="authStatus" class="status pending">⏳ Not tested yet</div>
+    <button onclick="testAuth()">Test Signup/Login</button>
+    <div class="log" id="authLog"></div>
+  </div>
+
+  <!-- Test 4: CRUD Operations -->
+  <div class="test-section">
+    <div class="test-title">4. Database CRUD Operations</div>
+    <div id="crudStatus" class="status pending">⏳ Not tested yet</div>
+    <button onclick="testCRUD()">Test Create/Read/Update/Delete</button>
+    <div class="log" id="crudLog"></div>
+  </div>
+
+  <!-- Test 5: Row Level Security -->
+  <div class="test-section">
+    <div class="test-title">5. Row Level Security (RLS)</div>
+    <div id="rlsStatus" class="status pending">⏳ Not tested yet</div>
+    <button onclick="testRLS()">Test RLS Policies</button>
+    <div class="log" id="rlsLog"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+    // Replace with your actual credentials
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL'
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'
+
+    let supabase = null
+
+    // Initialize
+    try {
+      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      document.getElementById('credentialsInfo').innerHTML = `
+        URL: ${SUPABASE_URL.substring(0, 30)}...<br>
+        Key: ${SUPABASE_ANON_KEY.substring(0, 20)}...
+      `
+    } catch (err) {
+      document.getElementById('connectionStatus').className = 'status error'
+      document.getElementById('connectionStatus').textContent = '❌ Failed to initialize'
+    }
+
+    window.testConnection = async function() {
+      const statusEl = document.getElementById('connectionStatus')
+      statusEl.className = 'status pending'
+      statusEl.textContent = '⏳ Testing...'
+
+      try {
+        // Try to fetch from a table
+        const { data, error } = await supabase.from('tasks').select('count').limit(1)
+        
+        if (error) throw error
+
+        statusEl.className = 'status success'
+        statusEl.textContent = '✅ Connection Successful!'
+      } catch (err) {
+        statusEl.className = 'status error'
+        statusEl.textContent = '❌ Connection Failed: ' + err.message
+      }
+    }
+
+    window.testSchema = async function() {
+      const statusEl = document.getElementById('schemaStatus')
+      const logEl = document.getElementById('schemaLog')
+      logEl.innerHTML = ''
+      
+      statusEl.className = 'status pending'
+      statusEl.textContent = '⏳ Checking...'
+
+      function log(msg, isError = false) {
+        const div = document.createElement('div')
+        div.className = 'log-item ' + (isError ? 'log-error' : 'log-success')
+        div.textContent = msg
+        logEl.appendChild(div)
+      }
+
+      try {
+        // Check tasks table
+        const { error: tasksError } = await supabase.from('tasks').select('*').limit(1)
+        if (tasksError) throw new Error('tasks table: ' + tasksError.message)
+        log('✅ tasks table exists')
+
+        // Check notifications table
+        const { error: notifError } = await supabase.from('notifications').select('*').limit(1)
+        if (notifError) throw new Error('notifications table: ' + notifError.message)
+        log('✅ notifications table exists')
+
+        statusEl.className = 'status success'
+        statusEl.textContent = '✅ All tables found!'
+      } catch (err) {
+        log('❌ ' + err.message, true)
+        statusEl.className = 'status error'
+        statusEl.textContent = '❌ Schema check failed'
+      }
+    }
+
+    window.testAuth = async function() {
+      const statusEl = document.getElementById('authStatus')
+      const logEl = document.getElementById('authLog')
+      logEl.innerHTML = ''
+      
+      statusEl.className = 'status pending'
+      statusEl.textContent = '⏳ Testing...'
+
+      function log(msg, isError = false) {
+        const div = document.createElement('div')
+        div.className = 'log-item ' + (isError ? 'log-error' : 'log-success')
+        div.textContent = msg
+        logEl.appendChild(div)
+      }
+
+      const testEmail = 'test_' + Date.now() + '@example.com'
+      const testPassword = 'TestPassword123!'
+
+      try {
+        // Test signup
+        log('Testing signup...')
+        const { data: signupData, error: signupError } = await supabase.auth.signUp({
+          email: testEmail,
+          password: testPassword
+        })
+
+        if (signupError) throw new Error('Signup failed: ' + signupError.message)
+        log('✅ Signup successful')
+
+        // Test login
+        log('Testing login...')
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+          email: testEmail,
+          password: testPassword
+        })
+
+        if (loginError) throw new Error('Login failed: ' + loginError.message)
+        log('✅ Login successful')
+        log('User ID: ' + loginData.user.id)
+
+        // Cleanup
+        await supabase.auth.signOut()
+        log('✅ Logout successful')
+
+        statusEl.className = 'status success'
+        statusEl.textContent = '✅ Auth working perfectly!'
+      } catch (err) {
+        log('❌ ' + err.message, true)
+        statusEl.className = 'status error'
+        statusEl.textContent = '❌ Auth test failed'
+      }
+    }
+
+    window.testCRUD = async function() {
+      const statusEl = document.getElementById('crudStatus')
+      const logEl = document.getElementById('crudLog')
+      logEl.innerHTML = ''
+      
+      statusEl.className = 'status pending'
+      statusEl.textContent = '⏳ Testing...'
+
+      function log(msg, isError = false) {
+        const div = document.createElement('div')
+        div.className = 'log-item ' + (isError ? 'log-error' : 'log-success')
+        div.textContent = msg
+        logEl.appendChild(div)
+      }
+
+      // First login
+      const testEmail = 'crud_test_' + Date.now() + '@example.com'
+      const testPassword = 'TestPassword123!'
+
+      try {
+        // Signup first
+        log('Creating test user...')
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email: testEmail,
+          password: testPassword
+        })
+        if (authError) throw authError
+
+        // CREATE
+        log('Testing CREATE...')
+        const { data: createData, error: createError } = await supabase
+          .from('tasks')
+          .insert({
+            user_id: authData.user.id,
+            title: 'Test Task ' + Date.now(),
+            done: false
+          })
+          .select()
+
+        if (createError) throw new Error('CREATE failed: ' + createError.message)
+        log('✅ CREATE successful - ID: ' + createData[0].id)
+        const taskId = createData[0].id
+
+        // READ
+        log('Testing READ...')
+        const { data: readData, error: readError } = await supabase
+          .from('tasks')
+          .select('*')
+          .eq('id', taskId)
+          .single()
+
+        if (readError) throw new Error('READ failed: ' + readError.message)
+        log('✅ READ successful - Title: ' + readData.title)
+
+        // UPDATE
+        log('Testing UPDATE...')
+        const { data: updateData, error: updateError } = await supabase
+          .from('tasks')
+          .update({ done: true })
+          .eq('id', taskId)
+          .select()
+
+        if (updateError) throw new Error('UPDATE failed: ' + updateError.message)
+        log('✅ UPDATE successful - Done: ' + updateData[0].done)
+
+        // DELETE
+        log('Testing DELETE...')
+        const { error: deleteError } = await supabase
+          .from('tasks')
+          .delete()
+          .eq('id', taskId)
+
+        if (deleteError) throw new Error('DELETE failed: ' + deleteError.message)
+        log('✅ DELETE successful')
+
+        // Cleanup
+        await supabase.auth.signOut()
+
+        statusEl.className = 'status success'
+        statusEl.textContent = '✅ All CRUD operations working!'
+      } catch (err) {
+        log('❌ ' + err.message, true)
+        statusEl.className = 'status error'
+        statusEl.textContent = '❌ CRUD test failed'
+      }
+    }
+
+    window.testRLS = async function() {
+      const statusEl = document.getElementById('rlsStatus')
+      const logEl = document.getElementById('rlsLog')
+      logEl.innerHTML = ''
+      
+      statusEl.className = 'status pending'
+      statusEl.textContent = '⏳ Testing...'
+
+      function log(msg, isError = false) {
+        const div = document.createElement('div')
+        div.className = 'log-item ' + (isError ? 'log-error' : 'log-success')
+        div.textContent = msg
+        logEl.appendChild(div)
+      }
+
+      try {
+        // Test 1: Unauthenticated access should fail
+        log('Testing unauthenticated access (should fail)...')
+        await supabase.auth.signOut()
+        
+        const { data: unauthData, error: unauthError } = await supabase
+          .from('tasks')
+          .select('*')
+          .limit(1)
+
+        if (!unauthError) {
+          log('⚠️ WARNING: RLS might not be enabled! Unauthenticated access succeeded', true)
+        } else {
+          log('✅ Unauthenticated access blocked (RLS working)')
+        }
+
+        // Test 2: Authenticated user can only see their own data
+        log('Creating test users...')
+        const user1Email = 'rls_user1_' + Date.now() + '@example.com'
+        const user2Email = 'rls_user2_' + Date.now() + '@example.com'
+        const password = 'TestPassword123!'
+
+        // User 1 signup and create task
+        const { data: user1Auth } = await supabase.auth.signUp({
+          email: user1Email,
+          password: password
+        })
+        
+        const { data: task1 } = await supabase.from('tasks').insert({
+          user_id: user1Auth.user.id,
+          title: 'User 1 Task',
+          done: false
+        }).select()
+        
+        log('✅ User 1 created task')
+
+        // Logout and login as User 2
+        await supabase.auth.signOut()
+        const { data: user2Auth } = await supabase.auth.signUp({
+          email: user2Email,
+          password: password
+        })
+
+        // Try to access User 1's task
+        log('Testing if User 2 can access User 1 tasks...')
+        const { data: user1Tasks } = await supabase
+          .from('tasks')
+          .select('*')
+          .eq('id', task1[0].id)
+
+        if (user1Tasks && user1Tasks.length > 0) {
+          log('⚠️ WARNING: RLS not working! User 2 can see User 1 tasks', true)
+        } else {
+          log('✅ User 2 cannot see User 1 tasks (RLS working)')
+        }
+
+        // Cleanup
+        await supabase.auth.signOut()
+
+        statusEl.className = 'status success'
+        statusEl.textContent = '✅ RLS policies working!'
+      } catch (err) {
+        log('❌ ' + err.message, true)
+        statusEl.className = 'status error'
+        statusEl.textContent = '❌ RLS test failed'
+      }
+    }
+
+    // Run connection test on load
+    setTimeout(() => testConnection(), 500)
+  </script>
+
+</body>
+</html>

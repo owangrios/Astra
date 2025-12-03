@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTask – Sign Up</title>
+  
+  <!-- Load Supabase from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      color: #e0f2f1;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 40px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity:0; transform: translateY(30px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align:center;
+      margin-bottom:10px;
+      font-size:28px;
+      background: linear-gradient(90deg,#4ade80,#3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { text-align:center; color:#94a3b8; margin-bottom:25px; font-size:14px; }
+
+    input, select {
+      width:100%;
+      padding:12px;
+      margin:8px 0 14px 0;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color:#e0f2f1;
+      font-size:15px;
+    }
+
+    input:focus, select:focus { 
+      outline:none; 
+      border-color:#4ade80; 
+      background: rgba(255,255,255,0.08); 
+    }
+
+    button {
+      width:100%;
+      padding:14px;
+      margin-top:10px;
+      border:none;
+      border-radius:10px;
+      background: linear-gradient(90deg,#4ade80,#3b82f6);
+      color:#0f172a;
+      font-weight:bold;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.25s;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .back-btn { margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,0.25); color:#94a3b8; }
+    .back-btn:hover { background:rgba(255,255,255,0.05); }
+
+    .link { margin-top:20px; text-align:center; color:#a5b4fc; font-size:14px; }
+    .link a { color:#4ade80; font-weight:600; text-decoration:none; }
+
+    .togglePass { position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:13px; color:#93c5fd; }
+    .password-box { position:relative; }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+
+    @media(max-width:480px) {
+      .container { padding: 30px 20px; }
+      h2 { font-size: 24px; }
+      button { font-size: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Create Your Account</h2>
+    <p class="subtitle">Join EcoTask and start your climate journey.</p>
+
+    <div id="errorMsg" class="error-msg"></div>
+
+    <form id="signupForm">
+      <input type="text" id="firstName" placeholder="First Name" required>
+      <input type="text" id="middleName" placeholder="Middle Name (Optional)">
+      <input type="text" id="lastName" placeholder="Last Name" required>
+
+      <select id="suffix">
+        <option value="">Suffix (optional)</option>
+        <option value="Jr.">Jr.</option>
+        <option value="Sr.">Sr.</option>
+        <option value="II">II</option>
+        <option value="III">III</option>
+        <option value="IV">IV</option>
+        <option value="V">V</option>
+      </select>
+
+      <input type="email" id="email" placeholder="Email" required>
+
+      <div class="password-box">
+        <input type="password" id="password" placeholder="Password (min 6 characters)" required minlength="6">
+        <span class="togglePass" onclick="togglePass()">Show</span>
+      </div>
+
+      <button type="submit" id="signupBtn">Create Account</button>
+      <button type="button" class="back-btn" onclick="location.href='index.html'">Back to Home</button>
+    </form>
+
+    <div class="link">
+      Already have an account? <a href="login.html">Login here</a>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Supabase
+    const supabase = window.supabase.createClient(
+      'https://ytqjivoqfiscazmkyuuz.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0cWppdm9xZmlzY2F6bWt5dXV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyNTQ2OTksImV4cCI6MjA3OTgzMDY5OX0.6BiecmFhE8m30y097NnlXfzewD79Fy_uEq0mAztavLc'
+    );
+
+    function showError(message) {
+      const errorDiv = document.getElementById('errorMsg');
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+      setTimeout(() => {
+        errorDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    window.togglePass = () => {
+      const p = document.getElementById("password");
+      const t = event.target;
+      if (p.type === "password") { 
+        p.type = "text";
+        t.textContent = "Hide";
+      } else { 
+        p.type = "password";
+        t.textContent = "Show";
+      }
+    }
+
+    // Handle signup
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const firstName = document.getElementById('firstName').value.trim();
+      const middleName = document.getElementById('middleName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const suffix = document.getElementById('suffix').value;
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      
+      const btn = document.getElementById('signupBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+      
+      try {
+        console.log('Starting signup for:', email);
+        
+        // Signup
+        const { data: signupData, error: signupError } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              firstName: firstName,
+              middleName: middleName,
+              lastName: lastName,
+              suffix: suffix,
+              fullName: `${firstName} ${lastName}`
+            }
+          }
+        });
+
+        if (signupError) {
+          console.error('Signup error:', signupError);
+          throw signupError;
+        }
+        
+        console.log('Signup successful:', signupData);
+        
+        // Check if email confirmation is required
+        if (signupData.user && !signupData.session) {
+          alert('Account created! Please check your email to confirm your account, then return to login.');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        // Auto login if session was created
+        if (signupData.session) {
+          console.log('Session created, redirecting to dashboard...');
+          window.location.href = 'dashboard.html';
+          return;
+        }
+
+        // Fallback: try to login
+        console.log('Attempting manual login...');
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (loginError) {
+          console.error('Login error:', loginError);
+          throw loginError;
+        }
+
+        console.log('Login successful, redirecting...');
+        window.location.href = 'dashboard.html';
+
+      } catch (error) {
+        console.error('Error:', error);
+        showError(error.message || 'Signup failed. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>
